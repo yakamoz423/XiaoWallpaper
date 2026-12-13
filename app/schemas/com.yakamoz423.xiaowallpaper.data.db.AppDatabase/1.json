@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "08885c266ab79c3e441d8b06333f5588",
+    "identityHash": "a8403a5caffb8315be87706bf41f3775",
     "entities": [
       {
         "tableName": "wallpapers",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sourceKey` TEXT NOT NULL, `sourceType` TEXT NOT NULL, `mediaType` TEXT NOT NULL, `title` TEXT NOT NULL, `subtitle` TEXT, `thumbnailUrl` TEXT, `downloadUrl` TEXT, `pageUrl` TEXT, `width` INTEGER NOT NULL, `height` INTEGER NOT NULL, `durationSec` INTEGER NOT NULL, `localPath` TEXT, `fileSize` INTEGER NOT NULL, `status` TEXT NOT NULL, `progress` INTEGER NOT NULL, `error` TEXT, `inRotation` INTEGER NOT NULL, `addedAt` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sourceKey` TEXT NOT NULL, `sourceType` TEXT NOT NULL, `mediaType` TEXT NOT NULL, `title` TEXT NOT NULL, `thumbnailUrl` TEXT, `downloadUrl` TEXT, `pageUrl` TEXT, `width` INTEGER NOT NULL, `height` INTEGER NOT NULL, `durationSec` INTEGER NOT NULL, `localPath` TEXT, `fileSize` INTEGER NOT NULL, `status` TEXT NOT NULL, `progress` INTEGER NOT NULL, `error` TEXT, `inRotation` INTEGER NOT NULL, `addedAt` INTEGER NOT NULL, `tags` TEXT NOT NULL, `tagsFetched` INTEGER NOT NULL, `author` TEXT NOT NULL, `description` TEXT NOT NULL, `publishedAt` INTEGER NOT NULL, `sourceId` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -37,11 +37,6 @@
             "columnName": "title",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "subtitle",
-            "columnName": "subtitle",
-            "affinity": "TEXT"
           },
           {
             "fieldPath": "thumbnailUrl",
@@ -115,6 +110,41 @@
             "columnName": "addedAt",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "tags",
+            "columnName": "tags",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tagsFetched",
+            "columnName": "tagsFetched",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "author",
+            "columnName": "author",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "publishedAt",
+            "columnName": "publishedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceId",
+            "columnName": "sourceId",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -137,7 +167,7 @@
       },
       {
         "tableName": "sources",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `type` TEXT NOT NULL, `name` TEXT NOT NULL, `param` TEXT NOT NULL, `avatarUrl` TEXT, `autoAdd` INTEGER NOT NULL, `autoAddSince` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `type` TEXT NOT NULL, `name` TEXT NOT NULL, `param` TEXT NOT NULL, `avatarUrl` TEXT, `autoAdd` INTEGER NOT NULL, `autoAddSince` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `filterJson` TEXT NOT NULL, `autoAddFilterJson` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -185,6 +215,18 @@
             "columnName": "createdAt",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "filterJson",
+            "columnName": "filterJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "autoAddFilterJson",
+            "columnName": "autoAddFilterJson",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -193,11 +235,59 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "remote_meta",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`sourceKey` TEXT NOT NULL, `width` INTEGER NOT NULL, `height` INTEGER NOT NULL, `tags` TEXT NOT NULL, `description` TEXT NOT NULL, `publishedAt` INTEGER NOT NULL, PRIMARY KEY(`sourceKey`))",
+        "fields": [
+          {
+            "fieldPath": "sourceKey",
+            "columnName": "sourceKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "width",
+            "columnName": "width",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "height",
+            "columnName": "height",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tags",
+            "columnName": "tags",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "publishedAt",
+            "columnName": "publishedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "sourceKey"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '08885c266ab79c3e441d8b06333f5588')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a8403a5caffb8315be87706bf41f3775')"
     ]
   }
 }

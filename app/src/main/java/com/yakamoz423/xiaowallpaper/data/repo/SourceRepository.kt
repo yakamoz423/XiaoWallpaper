@@ -35,7 +35,6 @@ class SourceRepository(
         SourceType.WALLHAVEN -> wallhaven
         SourceType.GALLERY -> gallery
         SourceType.FOLDER -> folder
-        SourceType.LOCAL -> error("LOCAL marks library items, not a source")
     }
 
     suspend fun galleryAlbums() = gallery.albums()

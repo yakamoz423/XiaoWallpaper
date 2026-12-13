@@ -84,10 +84,7 @@ class SettingsRepository(context: Context) {
 
     private object Keys {
         val interval = intPreferencesKey("interval_minutes")
-        val legacyChangeOnScreenOff = booleanPreferencesKey("change_on_screen_off")
-        val legacyShuffle = booleanPreferencesKey("shuffle")
         val rotationOrder = stringPreferencesKey("rotation_order")
-        val legacyMediaFilter = stringPreferencesKey("media_filter")
         val orientationFilter = stringPreferencesKey("orientation_filter")
         val scaleMode = stringPreferencesKey("scale_mode")
         val transitionMs = intPreferencesKey("transition_ms")
@@ -112,13 +109,8 @@ class SettingsRepository(context: Context) {
     private fun Preferences.toSettings(): AppSettings {
         val d = AppSettings()
         return AppSettings(
-            intervalMinutes = if (this[Keys.legacyChangeOnScreenOff] == true) {
-                INTERVAL_ON_SCREEN_OFF
-            } else {
-                this[Keys.interval] ?: d.intervalMinutes
-            },
-            rotationOrder = this[Keys.rotationOrder]?.toEnum(d.rotationOrder)
-                ?: if (this[Keys.legacyShuffle] == false) RotationOrder.ADDED else d.rotationOrder,
+            intervalMinutes = this[Keys.interval] ?: d.intervalMinutes,
+            rotationOrder = this[Keys.rotationOrder].toEnum(d.rotationOrder),
             orientationFilter = this[Keys.orientationFilter].toEnum(d.orientationFilter),
             scaleMode = this[Keys.scaleMode].toEnum(d.scaleMode),
             transitionMs = this[Keys.transitionMs] ?: d.transitionMs,
@@ -163,10 +155,7 @@ class SettingsRepository(context: Context) {
         store.edit { p ->
             val s = transform(p.toSettings())
             p[Keys.interval] = s.intervalMinutes
-            p.remove(Keys.legacyChangeOnScreenOff)
             p[Keys.rotationOrder] = s.rotationOrder.name
-            p.remove(Keys.legacyShuffle)
-            p.remove(Keys.legacyMediaFilter)
             p[Keys.orientationFilter] = s.orientationFilter.name
             p[Keys.scaleMode] = s.scaleMode.name
             p[Keys.transitionMs] = s.transitionMs

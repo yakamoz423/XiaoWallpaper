@@ -70,6 +70,7 @@ import coil3.compose.AsyncImage
 import com.yakamoz423.xiaowallpaper.data.db.RemoteMetaEntity
 import com.yakamoz423.xiaowallpaper.data.db.SourceEntity
 import com.yakamoz423.xiaowallpaper.data.db.SourceType
+import com.yakamoz423.xiaowallpaper.data.db.isLocal
 import com.yakamoz423.xiaowallpaper.data.filter.Facet
 import com.yakamoz423.xiaowallpaper.data.filter.MediaFilter
 import com.yakamoz423.xiaowallpaper.data.filter.filterFacts
@@ -366,7 +367,6 @@ private val SourceType.browseFacets: Set<Facet>
         SourceType.BING -> setOf(Facet.SHAPE, Facet.KEYWORD)
         SourceType.GALLERY -> setOf(Facet.ALBUM, Facet.SHAPE, Facet.DURATION, Facet.KEYWORD)
         SourceType.FOLDER -> setOf(Facet.SHAPE, Facet.DURATION, Facet.KEYWORD)
-        SourceType.LOCAL -> emptySet()
     }
 
 private enum class AutoUpdateState { OFF, CURRENT, OTHER_RULE }
@@ -399,7 +399,7 @@ private fun RemoteItem.aspect(): Float =
     if (width > 0 && height > 0) (width.toFloat() / height).coerceIn(0.56f, 1.8f) else 16f / 9f
 
 /** The source title, except that gallery and folder items name their album or folder. */
-internal fun RemoteItem.authorIn(source: SourceEntity?) = if (sourceType == SourceType.LOCAL) author else source?.name ?: author
+internal fun RemoteItem.authorIn(source: SourceEntity?) = if (sourceType.isLocal) author else source?.name ?: author
 
 /** List endpoints may omit these; the per-item details fill them in. */
 internal fun RemoteItem.descriptionWith(meta: RemoteMetaEntity?) = description.ifBlank { meta?.description.orEmpty() }

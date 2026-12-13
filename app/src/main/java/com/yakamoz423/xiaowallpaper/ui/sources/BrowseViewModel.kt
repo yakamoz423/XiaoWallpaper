@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.yakamoz423.xiaowallpaper.data.db.RemoteMetaEntity
 import com.yakamoz423.xiaowallpaper.data.db.SourceEntity
 import com.yakamoz423.xiaowallpaper.data.db.SourceType
+import com.yakamoz423.xiaowallpaper.data.db.isLocal
 import com.yakamoz423.xiaowallpaper.data.db.WallpaperEntity
 import com.yakamoz423.xiaowallpaper.data.filter.FacetCounts
 import com.yakamoz423.xiaowallpaper.data.filter.MediaFilter
@@ -275,7 +276,7 @@ class BrowseViewModel(
         _messages.send("已关闭自动更新")
     }
 
-    private val RemoteItem.isLocal get() = sourceType == SourceType.LOCAL
+    private val RemoteItem.isLocal get() = sourceType.isLocal
 
     private companion object {
         const val TAG = "BrowseViewModel"

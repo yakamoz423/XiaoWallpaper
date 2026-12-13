@@ -13,6 +13,7 @@ import androidx.work.workDataOf
 import com.yakamoz423.xiaowallpaper.data.db.DownloadStatus
 import com.yakamoz423.xiaowallpaper.data.db.MediaType
 import com.yakamoz423.xiaowallpaper.data.db.SourceType
+import com.yakamoz423.xiaowallpaper.data.db.isLocal
 import com.yakamoz423.xiaowallpaper.data.db.WallpaperEntity
 import com.yakamoz423.xiaowallpaper.data.net.BROWSER_UA
 import com.yakamoz423.xiaowallpaper.data.net.await
@@ -68,7 +69,7 @@ data class GallerySaveRequest(
 }
 
 /** Items from local sources are on the device already. */
-val SourceType.canSaveToGallery get() = this !in setOf(SourceType.LOCAL, SourceType.GALLERY, SourceType.FOLDER)
+val SourceType.canSaveToGallery get() = !isLocal
 
 fun WallpaperEntity.toGallerySaveRequest() = GallerySaveRequest(
     key = sourceKey,

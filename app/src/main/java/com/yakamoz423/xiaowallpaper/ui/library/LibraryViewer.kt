@@ -19,6 +19,7 @@ import com.yakamoz423.xiaowallpaper.XiaoApp
 import com.yakamoz423.xiaowallpaper.data.db.DownloadStatus
 import com.yakamoz423.xiaowallpaper.data.db.MediaType
 import com.yakamoz423.xiaowallpaper.data.db.SourceType
+import com.yakamoz423.xiaowallpaper.data.db.isLocal
 import com.yakamoz423.xiaowallpaper.data.db.WallpaperEntity
 import com.yakamoz423.xiaowallpaper.data.db.shape
 import com.yakamoz423.xiaowallpaper.media.MediaRef
@@ -107,7 +108,7 @@ private fun WallpaperEntity.viewerPage(shownAuthor: String, container: AppContai
         title = title,
         info = viewerInfo(shownAuthor, publishedAt, mediaBadge(mediaType, durationSec, shape).text, width, height, fileSize),
         // A local file's description is its size line, already part of the info.
-        description = description.takeUnless { sourceType == SourceType.LOCAL }.orEmpty(),
+        description = description.takeUnless { sourceType.isLocal }.orEmpty(),
         placeholder = thumbnailModel(),
         image = path?.takeIf { mediaType == MediaType.IMAGE }?.let(MediaRef::model),
         video = path?.takeIf { mediaType == MediaType.VIDEO },

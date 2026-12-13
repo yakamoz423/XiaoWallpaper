@@ -109,7 +109,7 @@ class DeviceGalleryClient(private val context: Context) : SourceClient {
                 ).toString()
                 items += RemoteItem(
                     key = "local:media:$id",
-                    sourceType = SourceType.LOCAL,
+                    sourceType = SourceType.GALLERY,
                     mediaType = if (isVideo) MediaType.VIDEO else MediaType.IMAGE,
                     title = name.withoutExtension(),
                     author = album ?: source.name,
@@ -202,7 +202,7 @@ class DeviceFolderClient(private val context: Context) : SourceClient {
         val url = uri.toString()
         return RemoteItem(
             key = "local:doc:${tree.authority}:$docId",
-            sourceType = SourceType.LOCAL,
+            sourceType = SourceType.FOLDER,
             mediaType = if (isVideo) MediaType.VIDEO else MediaType.IMAGE,
             title = name.withoutExtension(),
             author = folder,

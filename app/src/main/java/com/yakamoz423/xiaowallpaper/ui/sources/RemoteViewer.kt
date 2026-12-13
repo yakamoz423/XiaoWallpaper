@@ -14,6 +14,7 @@ import com.yakamoz423.xiaowallpaper.data.db.DownloadStatus
 import com.yakamoz423.xiaowallpaper.data.db.MediaType
 import com.yakamoz423.xiaowallpaper.data.db.RemoteMetaEntity
 import com.yakamoz423.xiaowallpaper.data.db.SourceType
+import com.yakamoz423.xiaowallpaper.data.db.isLocal
 import com.yakamoz423.xiaowallpaper.data.db.WallpaperEntity
 import com.yakamoz423.xiaowallpaper.data.filter.filterFacts
 import com.yakamoz423.xiaowallpaper.data.source.RemoteItem
@@ -96,7 +97,7 @@ private fun RemoteItem.viewerPage(shownAuthor: String, meta: RemoteMetaEntity?, 
             fileSize = fileSize,
         ),
         // A local file's description is its size line, already part of the info.
-        description = descriptionWith(meta).takeUnless { sourceType == SourceType.LOCAL }.orEmpty(),
+        description = descriptionWith(meta).takeUnless { sourceType.isLocal }.orEmpty(),
         placeholder = thumbnailUrl,
         image = when {
             mediaType == MediaType.IMAGE && savedPath != null -> MediaRef.model(savedPath)

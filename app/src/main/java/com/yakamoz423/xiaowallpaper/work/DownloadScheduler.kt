@@ -66,7 +66,7 @@ class DownloadScheduler(context: Context, private val settings: SettingsReposito
 
     /**
      * [afterAdd] appends so that items added while a run is finishing are still picked up; the
-     * startup backfill keeps any run that is already queued.
+     * startup catch-up keeps any run that is already queued.
      */
     fun enqueueSourceInfoFetch(afterAdd: Boolean = true) {
         val request = OneTimeWorkRequestBuilder<SourceInfoWorker>()

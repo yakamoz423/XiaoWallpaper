@@ -65,11 +65,7 @@ class BilibiliClient(
         val duration: Int = 0,
         val pubdate: Long = 0,
         val desc: String = "",
-        val stat: Stat? = null,
     )
-
-    @Serializable
-    private data class Stat(val view: Long = 0)
 
     @Serializable
     private data class CardData(val card: Card)

@@ -40,7 +40,7 @@ class RemoteMetaRepository(
         val details = when (type) {
             SourceType.BILIBILI_UP -> bilibili.details(BilibiliClient.bvidOf(key))
             SourceType.WALLHAVEN -> wallhaven.details(key.substringAfter(':'))
-            SourceType.BING, SourceType.LOCAL, SourceType.GALLERY, SourceType.FOLDER -> return null
+            SourceType.BING, SourceType.GALLERY, SourceType.FOLDER -> return null
         }
         return RemoteMetaEntity(
             sourceKey = key,

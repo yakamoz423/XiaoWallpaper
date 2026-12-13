@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yakamoz423.xiaowallpaper.data.db.SourceEntity
 import com.yakamoz423.xiaowallpaper.data.db.SourceType
+import com.yakamoz423.xiaowallpaper.data.db.isLocal
 import com.yakamoz423.xiaowallpaper.data.db.WallpaperEntity
 import com.yakamoz423.xiaowallpaper.data.db.label
 import com.yakamoz423.xiaowallpaper.data.filter.FacetCounts
@@ -38,7 +39,7 @@ import kotlinx.coroutines.launch
 
 /** The source title, except that gallery and folder items name their album or folder. */
 fun LibraryUiState.authorOf(item: WallpaperEntity): String =
-    if (item.sourceType == SourceType.LOCAL) item.author else origins[item.id]?.label ?: item.author
+    if (item.sourceType.isLocal) item.author else origins[item.id]?.label ?: item.author
 
 /** The shown items from one source, when the library is grouped by source. */
 data class LibraryGroup(val origin: Origin, val source: SourceEntity?, val items: List<WallpaperEntity>)

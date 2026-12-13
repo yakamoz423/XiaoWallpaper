@@ -100,7 +100,6 @@ val SourceType.icon: ImageVector
         SourceType.BING -> Icons.Outlined.Public
         SourceType.BILIBILI_UP -> Icons.Outlined.SmartDisplay
         SourceType.WALLHAVEN -> Icons.Outlined.Image
-        SourceType.LOCAL -> Icons.Outlined.Image
         SourceType.GALLERY -> Icons.Outlined.PhotoLibrary
         SourceType.FOLDER -> Icons.Outlined.Folder
     }
@@ -109,7 +108,6 @@ fun SourceEntity.describe(): String = when (type) {
     SourceType.BING -> "${type.label} · ${param.ifBlank { "zh-CN" }}"
     SourceType.BILIBILI_UP -> "${type.label} · UID $param"
     SourceType.WALLHAVEN -> "${type.label} · " + param.ifBlank { "本月热门" }
-    SourceType.LOCAL -> type.label
     SourceType.GALLERY -> "设备上的照片视频媒体"
     SourceType.FOLDER -> "${type.label} · ${folderPath(param)}"
 }

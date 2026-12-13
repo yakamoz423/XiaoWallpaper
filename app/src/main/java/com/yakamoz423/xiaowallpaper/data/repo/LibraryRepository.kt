@@ -5,11 +5,11 @@ import android.provider.DocumentsContract
 import androidx.core.net.toUri
 import com.yakamoz423.xiaowallpaper.data.db.Converters
 import com.yakamoz423.xiaowallpaper.data.db.DownloadStatus
-import com.yakamoz423.xiaowallpaper.data.db.RemoteMetaEntity
 import com.yakamoz423.xiaowallpaper.data.db.SourceEntity
 import com.yakamoz423.xiaowallpaper.data.db.SourceType
 import com.yakamoz423.xiaowallpaper.data.db.WallpaperDao
 import com.yakamoz423.xiaowallpaper.data.db.WallpaperEntity
+import com.yakamoz423.xiaowallpaper.data.db.isLocal
 import com.yakamoz423.xiaowallpaper.data.source.RemoteItem
 import com.yakamoz423.xiaowallpaper.media.LoopVariantStore
 import com.yakamoz423.xiaowallpaper.media.MediaRef
@@ -41,7 +41,7 @@ class LibraryRepository(
 
     /** Returns true if the item was new. Local items are referenced in place rather than copied. */
     suspend fun add(item: RemoteItem, sourceId: Long?): Boolean {
-        if (item.sourceType == SourceType.LOCAL) {
+        if (item.sourceType.isLocal) {
             val url = item.downloadUrl ?: return false
             return dao.insert(item.toEntity(sourceId).copy(localPath = url, status = DownloadStatus.READY, progress = 100)) > 0
         }
@@ -60,27 +60,21 @@ class LibraryRepository(
         items.asReversed().sortedBy { it.publishedAt }.count { add(it, sourceId) }
 
     /**
-     * Links items that do not know their source (added before items remembered it, or whose
-     * source was removed and added again) to the one source they can only have come from.
+     * Gives items whose source was removed back to that source once it is added again, matching
+     * each to the one source it can only have come from.
      */
     suspend fun attributeSources(sources: List<SourceEntity>) {
         if (sources.isEmpty()) return
         val byType = sources.groupBy { it.type }
         val folders = byType[SourceType.FOLDER].orEmpty().mapNotNull { s -> folderKeyPrefix(s.param)?.let { it to s.id } }
         for (item in dao.unattributed()) {
+            val candidates = byType[item.sourceType] ?: continue
             val sourceId = when (item.sourceType) {
-                SourceType.BILIBILI_UP -> byType[item.sourceType]?.firstOrNull { it.name == item.author }?.id
+                SourceType.BILIBILI_UP -> candidates.firstOrNull { it.name == item.author }?.id
                 // Bing keys carry the market, e.g. bing:OHR.Foo_ZH-CN123.
-                SourceType.BING -> byType[item.sourceType]?.let { bing ->
-                    bing.firstOrNull { item.sourceKey.contains("_${it.param}", ignoreCase = true) } ?: bing.singleOrNull()
-                }?.id
-                SourceType.WALLHAVEN -> byType[item.sourceType]?.singleOrNull()?.id
-                SourceType.LOCAL -> if (item.sourceKey.startsWith(GALLERY_KEY_PREFIX)) {
-                    byType[SourceType.GALLERY]?.singleOrNull()?.id
-                } else {
-                    folders.firstOrNull { (prefix, _) -> item.sourceKey.isInFolder(prefix) }?.second
-                }
-                SourceType.GALLERY, SourceType.FOLDER -> null
+                SourceType.BING -> candidates.firstOrNull { item.sourceKey.contains("_${it.param}", ignoreCase = true) }?.id
+                SourceType.WALLHAVEN, SourceType.GALLERY -> candidates.singleOrNull()?.id
+                SourceType.FOLDER -> folders.firstOrNull { (prefix, _) -> item.sourceKey.isInFolder(prefix) }?.second
             }
             if (sourceId != null) dao.setSourceId(item.id, sourceId)
         }
@@ -118,24 +112,12 @@ class LibraryRepository(
         true
     }
 
-    suspend fun needingSourceInfo() = dao.needingSourceInfo()
+    suspend fun needingSourceTags() = dao.needingSourceTags()
 
-    /**
-     * Fills in what the source knows: tags merged after any the user added by hand, and the
-     * description and publish time of rows that predate them. Null [meta] just marks the row done.
-     */
-    suspend fun applySourceInfo(id: Long, meta: RemoteMetaEntity?) {
+    /** Appends the source's tags after any the user added by hand and marks the item done. */
+    suspend fun applySourceTags(id: Long, tags: List<String>) {
         val item = dao.get(id) ?: return
-        if (!item.tagsFetched) {
-            dao.setSourceTags(id, Converters.joinTags((item.tags + meta?.tags.orEmpty()).distinct()))
-        }
-        if (!item.infoFetched) {
-            dao.setSourceInfo(
-                id = id,
-                description = item.description.ifEmpty { meta?.description.orEmpty() },
-                publishedAt = meta?.publishedAt?.takeIf { it > 0 } ?: item.publishedAt,
-            )
-        }
+        dao.setSourceTags(id, Converters.joinTags((item.tags + tags).distinct()))
     }
 
     suspend fun setTags(id: Long, tags: List<String>) =
@@ -176,13 +158,10 @@ class LibraryRepository(
         val prefix = partFilePrefix(entity)
         wallpaperDir(context).listFiles { f -> f.name.startsWith(prefix) && f.name.endsWith(".part") }
             ?.forEach { it.delete() }
-        // Files imported before local sources existed kept their own video thumbnail.
-        if (entity.sourceType == SourceType.LOCAL) entity.thumbnailUrl?.takeIf { it.startsWith("/") }?.let { File(it).delete() }
         dao.delete(id)
     }
 
     companion object {
-        private const val GALLERY_KEY_PREFIX = "local:media:"
         const val UNAVAILABLE = "无法访问原文件：可能已被删除或移动，或相册/文件夹的访问权限已失效"
 
         fun wallpaperDir(context: Context) = File(context.filesDir, "wallpapers").apply { mkdirs() }

@@ -1,6 +1,5 @@
 package com.yakamoz423.xiaowallpaper.data.db
 
-import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -8,11 +7,10 @@ import androidx.room.TypeConverter
 
 enum class MediaType { IMAGE, VIDEO }
 
-/**
- * [GALLERY] and [FOLDER] are local wallpaper sources; what they add to the library is copied in
- * and stored as [LOCAL], like files imported before those sources existed.
- */
-enum class SourceType { BING, BILIBILI_UP, WALLHAVEN, LOCAL, GALLERY, FOLDER }
+enum class SourceType { BING, BILIBILI_UP, WALLHAVEN, GALLERY, FOLDER }
+
+/** Gallery and folder items are referenced in place by a `content://` URI rather than downloaded. */
+val SourceType.isLocal get() = this == SourceType.GALLERY || this == SourceType.FOLDER
 
 enum class DownloadStatus { PENDING, DOWNLOADING, READY, FAILED }
 
@@ -23,7 +21,7 @@ enum class DownloadStatus { PENDING, DOWNLOADING, READY, FAILED }
 )
 data class WallpaperEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    /** Globally unique key, e.g. `bing:OHR.Foo_ZH-CN123`, `bili:BV1xx`, `local:uuid`. */
+    /** Globally unique key, e.g. `bing:OHR.Foo_ZH-CN123`, `bili:BV1xx`, `local:media:42`. */
     val sourceKey: String,
     val sourceType: SourceType,
     val mediaType: MediaType,
@@ -43,17 +41,15 @@ data class WallpaperEntity(
     val inRotation: Boolean = true,
     val addedAt: Long = System.currentTimeMillis(),
     /** Labels from the source plus the user's own edits. */
-    @ColumnInfo(defaultValue = "") val tags: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
     /** Source tags are requested only once, so tags the user removed do not come back. */
-    @ColumnInfo(defaultValue = "0") val tagsFetched: Boolean = false,
-    /** Who published it: the Bilibili uploader, 必应, Wallhaven or 本地导入. */
-    @ColumnInfo(defaultValue = "") val author: String = "",
-    @ColumnInfo(defaultValue = "") val description: String = "",
-    /** When the source published it (import time for local files); 0 if unknown. */
-    @ColumnInfo(defaultValue = "0") val publishedAt: Long = 0,
-    /** [author], [description] and [publishedAt] arrive with the item; rows from before they existed get them fetched. */
-    @ColumnInfo(defaultValue = "1") val infoFetched: Boolean = true,
-    /** The [SourceEntity] it was added from; null for older imports, or once that source is removed. */
+    val tagsFetched: Boolean = false,
+    /** Who published it: the Bilibili uploader, the site name, or the album or folder of a local file. */
+    val author: String = "",
+    val description: String = "",
+    /** When the source published it (the file date for local files); 0 if unknown. */
+    val publishedAt: Long = 0,
+    /** The [SourceEntity] it was added from; null once that source is removed. */
     val sourceId: Long? = null,
 )
 
@@ -79,10 +75,10 @@ val SourceType.label: String
         SourceType.BILIBILI_UP -> "哔哩哔哩"
         SourceType.WALLHAVEN -> "Wallhaven"
         SourceType.GALLERY -> SourceNames.GALLERY
-        SourceType.LOCAL, SourceType.FOLDER -> "本地文件"
+        SourceType.FOLDER -> "本地文件"
     }
 
-/** The titles new sources get; [AppDatabase]'s 7→8 migration gave existing sources the same. */
+/** The titles new sources get. */
 object SourceNames {
     const val GALLERY = "相册图库"
 
@@ -125,9 +121,9 @@ data class SourceEntity(
     val autoAddSince: Long = 0,
     val createdAt: Long = System.currentTimeMillis(),
     /** The gallery filter, a [com.yakamoz423.xiaowallpaper.data.filter.MediaFilter] as JSON. */
-    @ColumnInfo(defaultValue = "") val filterJson: String = "",
+    val filterJson: String = "",
     /** The gallery filter as it was when auto-add was (re-)enabled; later gallery edits do not change it. */
-    @ColumnInfo(defaultValue = "") val autoAddFilterJson: String = "",
+    val autoAddFilterJson: String = "",
 )
 
 /** Details a source's list endpoint lacks (Bilibili size and tags, Wallhaven tags), cached per item. */
@@ -138,7 +134,6 @@ data class RemoteMetaEntity(
     val width: Int,
     val height: Int,
     val tags: List<String>,
-    val fetchedAt: Long = System.currentTimeMillis(),
-    @ColumnInfo(defaultValue = "") val description: String = "",
-    @ColumnInfo(defaultValue = "0") val publishedAt: Long = 0,
+    val description: String = "",
+    val publishedAt: Long = 0,
 )

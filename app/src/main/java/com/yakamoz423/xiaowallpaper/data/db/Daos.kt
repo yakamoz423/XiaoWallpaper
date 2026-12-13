@@ -25,9 +25,6 @@ interface WallpaperDao {
     @Query("SELECT * FROM wallpapers WHERE id = :id")
     suspend fun get(id: Long): WallpaperEntity?
 
-    @Query("SELECT * FROM wallpapers WHERE sourceKey = :key")
-    suspend fun getByKey(key: String): WallpaperEntity?
-
     @Query("SELECT * FROM wallpapers WHERE status IN ('PENDING', 'DOWNLOADING')")
     suspend fun unfinished(): List<WallpaperEntity>
 
@@ -53,11 +50,8 @@ interface WallpaperDao {
     )
     suspend fun markReady(id: Long, path: String, size: Long, width: Int, height: Int)
 
-    @Query("SELECT * FROM wallpapers WHERE (tagsFetched = 0 OR infoFetched = 0) AND sourceType IN ('BILIBILI_UP', 'WALLHAVEN')")
-    suspend fun needingSourceInfo(): List<WallpaperEntity>
-
-    @Query("UPDATE wallpapers SET description = :description, publishedAt = :publishedAt, infoFetched = 1 WHERE id = :id")
-    suspend fun setSourceInfo(id: Long, description: String, publishedAt: Long)
+    @Query("SELECT * FROM wallpapers WHERE tagsFetched = 0 AND sourceType IN ('BILIBILI_UP', 'WALLHAVEN')")
+    suspend fun needingSourceTags(): List<WallpaperEntity>
 
     @Query("UPDATE wallpapers SET inRotation = :inRotation WHERE id IN (:ids)")
     suspend fun setInRotation(ids: List<Long>, inRotation: Boolean)
