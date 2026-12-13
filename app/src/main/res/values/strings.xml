@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">小壁纸</string>
+    <string name="wallpaper_name">小壁纸 · 轮播</string>
+    <string name="wallpaper_description">从资料库中轮播静态与动态壁纸</string>
+    <string name="tile_next">更换壁纸</string>
+    <string name="tile_keep_screen_on">保持亮屏</string>
+</resources>
